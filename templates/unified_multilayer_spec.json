@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "specName": "GlintAir Unified Multi-Layer Peelable 3D Model Specification",
+  "specVersion": "1.2.0",
+  "license": "MIT OR Apache-2.0",
+  "copyright": "Copyright (c) 2026 OmniSolo LLC",
+  "format": {
+    "container": "glTF 2.0 binary (.glb)",
+    "units": "meters",
+    "handedness": "right-handed",
+    "upAxis": "+Y",
+    "forwardAxisOptions": ["+X", "-Z", "+Z"],
+    "uvConvention": "flipY=false (glTF 2.0 standard top-left origin)"
+  },
+  "grounding": {
+    "referenceSurface": "Garage / Hangar Floor (y = 0.000 m)",
+    "targetMinY": 0.0,
+    "toleranceM": 0.005,
+    "description": "Lowest tire, skid, wheel, or base contact vertex MUST rest at y = 0.000 +/- 0.005 m so every model sits firmly on a flat hangar/garage/apron surface with zero floating gap or sinking.",
+    "legacySingleLayerBehavior": "warn-with-offset"
+  },
+  "layers": {
+    "Layer0_Exterior": {
+      "required": true,
+      "minimumAcceptedPR": true,
+      "description": "Outer airframe/vehicle/architectural shell. A complete, photo-matched, y=0 grounded Layer0_Exterior alone is the minimum accepted community contribution.",
+      "canonicalSubnodes": {
+        "Exterior_LowerHull": {
+          "role": "Lower fuselage barrel, belly fairing, keel, and solid lower cutaway beltline rim.",
+          "requiredForPeelableRoof": true
+        },
+        "Exterior_UpperCrown": {
+          "role": "Upper fuselage crown split cleanly along the cabin window beltline with solid cutaway rim wall thickness (>= 0.03 m) so Layer 1 peels/lifts the roof cleanly without clipping wings, engines, tail, or gear.",
+          "requiredForPeelableRoof": true,
+          "minCutawayRimThicknessM": 0.03
+        },
+        "Exterior_Wings": {
+          "role": "Main wings, winglets/sharklets, flap-track canoes, and control surfaces with closed non-zero airfoil trailing edges."
+        },
+        "Exterior_Tail": {
+          "role": "Vertical and horizontal stabilizers, dorsal fillet, rudder, elevators, and blunt beveled APU tailcone."
+        },
+        "Exterior_Engines": {
+          "role": "Engine nacelles, pylons, beveled intake lips, acoustic barrels, and exhaust cones; contains spinning Fan_* rotor child nodes.",
+          "dynamicChildPrefixes": ["Fan_", "Rotor_", "Prop_"]
+        },
+        "Exterior_Gear": {
+          "role": "Nose, main, and body landing gear assemblies, oleo struts, bogies, tires, and solid beveled gear doors. Cleanly hideable for cruise Window View and gear-up 3D printing."
+        },
+        "Exterior_Glass": {
+          "role": "Cockpit windshields and cabin window acrylic glazing. Cleanly hideable for 3D printing and glare-free peel views."
+        }
+      },
+      "recommendedPaintMaterials": [
+        "Mat_Fuselage_Paint",
+        "Mat_Tail_Paint",
+        "Mat_Nacelle_Paint",
+        "Mat_Winglet_Paint"
+      ]
+    },
+    "Layer1_Interior": {
+      "required": false,
+      "description": "Optional 360-degree watertight flight deck and passenger cabin nested strictly 1:1 inside the Layer0_Exterior fuselage envelope with zero protruding vertices.",
+      "enclosingReference": "Layer0_Exterior_FuselageHull",
+      "maxProtrudingVertices": 0,
+      "envelopeToleranceM": 0.005,
+      "canonicalSubnodes": {
+        "Interior_Cockpit": {
+          "role": "360-degree watertight flight deck (MIP, glareshield, overhead, pedestal, side consoles, floor/pedals, aft bulkhead) with canonical planar 0..1 UV screen slots.",
+          "screenUvSlots": ["slot_pfd", "slot_nd", "slot_eicas", "slot_mcdu"]
+        },
+        "Interior_Cabin": {
+          "role": "1:1 cabin rows, aisles, galleys, double-deck upper/lower floors where applicable, clean stripe-free pull-down window shades, and seatback media UV slots.",
+          "screenUvSlots": ["slot_ife"]
+        }
+      }
+    },
+    "Layer2_Skeleton": {
+      "required": false,
+      "description": "Optional internal structural skeleton and systems nested strictly 1:1 inside Layer0_Exterior hull and airfoil volumes with zero protruding vertices.",
+      "enclosingReference": "Layer0_Exterior_FullVolume",
+      "maxProtrudingVertices": 0,
+      "envelopeToleranceM": 0.005,
+      "canonicalSubnodes": {
+        "Skeleton_Structure": {
+          "role": "Fuselage circumferential frames, longitudinal stringers, forward/aft pressure bulkheads, floor beams, and keel beam.",
+          "subEnvelope": "fuselage"
+        },
+        "Skeleton_WingSpars_Fuel": {
+          "role": "Front/rear wing spars, wing ribs, center wing box carry-through, and integral fuel tanks.",
+          "subEnvelope": "wings"
+        },
+        "Skeleton_Propulsion": {
+          "role": "Internal multi-stage engine cores (LPC/HPC compressors, combustor, HPT/LPT turbines, shaft) aligned concentrically inside Exterior_Engines nacelles.",
+          "subEnvelope": "engines"
+        },
+        "Skeleton_Gear_Hydraulics": {
+          "role": "Landing gear wheel wells, trunnions, retract actuators, hydraulic reservoirs, and lines.",
+          "subEnvelope": "gear_and_lower_hull"
+        },
+        "Skeleton_Avionics_APU": {
+          "role": "Forward E&E avionics bay racks, weather radar bulkhead, and tailcone APU core/ducting.",
+          "subEnvelope": "fuselage"
+        }
+      }
+    },
+    "Window_Anchors": {
+      "required": false,
+      "description": "glTF empty transform nodes powering 1:1 unified Window View and Cockpit POV without duplicating exterior geometry. Node world position sets camera eye point; node local -Z axis sets default forward look direction (standard glTF 2.0 camera convention).",
+      "lookAxisConvention": "local -Z",
+      "canonicalAnchors": {
+        "Anchor_Seat_A": {
+          "role": "Port-side passenger window seat eye position and outward/wingward look vector."
+        },
+        "Anchor_Seat_F": {
+          "role": "Starboard-side passenger window seat eye position and outward/wingward look vector."
+        },
+        "Anchor_Cockpit_Captain": {
+          "role": "Left-seat captain eye position and forward-through-windshield look vector."
+        },
+        "Anchor_Cockpit_FO": {
+          "role": "Right-seat first officer eye position and forward-through-windshield look vector."
+        }
+      }
+    }
+  },
+  "pbrAndGeometry": {
+    "allowedExtensions": [
+      "KHR_materials_clearcoat",
+      "KHR_materials_ior",
+      "KHR_materials_sheen",
+      "KHR_materials_emissive_strength",
+      "KHR_materials_specular",
+      "EXT_texture_webp",
+      "KHR_draco_mesh_compression",
+      "KHR_mesh_quantization",
+      "EXT_meshopt_compression"
+    ],
+    "discouragedExtensionsOnGlass": ["KHR_materials_transmission"],
+    "roughnessRange": [0.04, 1.0],
+    "metalnessRange": [0.0, 1.0],
+    "ormRoughnessScalarTrapThreshold": 0.5,
+    "maxTextureDimPx": 2048,
+    "hardMaxTextureDimPx": 4096,
+    "maxVerticesPerPrimitiveUint16": 65535,
+    "recommendedTriangleBudgets": {
+      "Layer0_Exterior": 120000,
+      "Layer1_Interior": 80000,
+      "Layer2_Skeleton": 80000,
+      "total": 250000
+    },
+    "screenUvRange": {
+      "minU": 0.0,
+      "maxU": 1.0,
+      "minV": 0.0,
+      "maxV": 1.0,
+      "tolerance": 0.02,
+      "minSpan": 0.5
+    }
+  },
+  "printTolerances": {
+    "defaultScales": {
+      "aircraft": "1:200",
+      "airport": "1:1200"
+    },
+    "minWallMmSla": 1.0,
+    "minWallMmFdm": 1.2,
+    "minTrailingEdgeMm": 1.0,
+    "maxOpenEdges": 0,
+    "maxNonManifoldEdges": 0,
+    "stripNodesForGearUpPrint": [
+      "Exterior_Gear",
+      "Exterior_Glass",
+      "Layer1_Interior",
+      "Layer2_Skeleton",
+      "Window_Anchors"
+    ]
+  },
+  "movingParts": {
+    "description": "Every rotating, hinged, or retracting mechanical component MUST be authored as a separate glTF node centered cleanly on its real physical hub or hinge pivot (never fused into static fuselage/nacelle geometry), using canonical node naming and/or standard glTF 2.0 node.extras.glintMotion metadata.",
+    "maxRadialEccentricity": 0.25,
+    "warnRadialEccentricity": 0.20,
+    "canonicalNodePatterns": {
+      "rotors": [
+        "rotor_main",
+        "main_rotor",
+        "rotor_tail",
+        "tail_rotor",
+        "rotor_tail_fenestron",
+        "fenestron_rotor",
+        "rotor_main_*",
+        "rotor_tail_*"
+      ],
+      "propellersAndFans": [
+        "fan_rotor_*",
+        "Fan_*",
+        "Rotor_*",
+        "Prop_*",
+        "propeller_*",
+        "spinner_*"
+      ],
+      "landingGear": [
+        "nose_gear",
+        "main_gear_*",
+        "body_gear_*",
+        "Gear_Nose",
+        "Gear_Main_*",
+        "Gear_Body"
+      ],
+      "controlSurfaces": [
+        "flap_*",
+        "Flap_*",
+        "slat_*",
+        "spoiler_*",
+        "aileron_*",
+        "elevator_*",
+        "rudder"
+      ],
+      "interiorAndLights": [
+        "wiper_l",
+        "wiper_r",
+        "Window_Shade_*",
+        "strobe_*",
+        "beacon_*",
+        "nav_*",
+        "landing_light_*"
+      ]
+    },
+    "extrasGlintMotionSchema": {
+      "location": "node.extras.glintMotion",
+      "fields": {
+        "kind": "rotor_main | rotor_tail | rotor_tail_fenestron | propeller_or_fan | lateral_thruster | thrust_vector_gimbal | gear | flap | spoiler | control_surface | wiper | window_shade | solar_array | radar_beacon | light",
+        "motion": "spin | hinge | retract | slide | flash | emissive",
+        "axis": "[x, y, z] unit vector in node local space (optional; defaults to +Z on rotated pivots / +Z-forward models, +X on +X-forward turbofans)",
+        "direction": "+1 or -1 (optional)",
+        "rpmNominal": "number (optional)",
+        "minAngleDeg": "number (optional)",
+        "maxAngleDeg": "number (optional)"
+      }
+    },
+    "antiDoubleSpinRule": "When a helicopter places a child `rotor_main` / `rotor_tail` / `rotor_tail_fenestron` under a tilted `fan_rotor_*` pivot, viewers and validators spin/count ONLY the child `rotor_*` node and skip the parent pivot. Similarly, child blade/spinner meshes under a `Fan_*` group inherit their parent spin and are counted once per physical rotor assembly.",
+    "vehicleClassExpectations": {
+      "helicopter": "At least 1 main rotor (`rotor_main`) + 1 tail/Fenestron rotor (`rotor_tail` / `rotor_tail_fenestron`), or 2 main rotors for coaxial/tandem types.",
+      "airship_multi_propulsor": "Exact propulsor count matching real aircraft (e.g., Pathfinder 1: 12 `fan_rotor_0..11`; Zeppelin NT: 3 axial + 1 lateral tail thruster `fan_rotor_0..3`).",
+      "fixed_wing_jet": "Exact turbofan count (2 twins, 3 trijets e.g. F900, 4 quads) plus retractable gear and control surfaces.",
+      "fixed_wing_prop": "Exact propeller count (1 single, 2 twin) with hub-centered spin axis."
+    }
+  },
+  "diffPackSchema": {
+    "description": "Consistent organized verification diff pack placed at <category>/<slug>/diff/ in glintair/3d-models and displayed per model on https://glintair.github.io/3d-models.",
+    "manifestFile": "manifest.json",
+    "indexFile": "INDEX.md",
+    "attributionFile": "ATTRIBUTION.md",
+    "maxImageWidthPx": 1400,
+    "maxImageBytes": 256000,
+    "subdirectories": {
+      "exterior": "Multi-angle exterior photomatch overlays (*_4up.jpg, *_blend50.jpg, *_edges_over_photo.jpg, contact sheets).",
+      "xray": "Color-coded multi-layer X-Ray overlays directly over real photographs (*_multilayer_4up.jpg, *_multilayer_over_photo.jpg, *_layer_*.jpg).",
+      "interior": "360-degree watertight flight deck audits and cabin/seat decoration photomatch overlays matched to real passenger photos.",
+      "seatmap": "1:1 airline seat-selection map alignment overlays (*_overlay_4up.jpg, *_blend50.jpg, *_edges_over_map.jpg, seatmap_3d_blueprint.jpg) plus seatmap_spec.json.",
+      "renders": "GlintAir original clean 3D studio hero, orbit, and unified peelable renders."
+    }
+  },
+  "xrayMultilayerOverlay": {
+    "description": "Color-coded multi-layer X-Ray diff overlay composited onto camera-matched real reference photos via xray_multilayer_overlay.py.",
+    "maxInternalProtrusionRatio": 0.002,
+    "layerPaletteRgb": {
+      "exterior": [34, 211, 238],
+      "structure": [245, 158, 11],
+      "systems": [236, 72, 153],
+      "interior": [16, 185, 129]
+    }
+  },
+  "interiorAndSeatMap": {
+    "description": "Mandatory aircraft interior photomatch & exact airline seat-selection layout 1:1 alignment standard.",
+    "seatNodeNamingPattern": "Seat_<row><letter> (e.g. Seat_1A, Seat_9D, Seat_30K) or Interior_Cabin.extras.glintSeatMap",
+    "ciede2000MaxDeltaE": 5.0,
+    "requiredChecks": [
+      "Interior decoration (seat shells, upholstery, side tables, lighting sconces, overhead bins, galleys, bulkheads, carpets, LED mood washes) matched line-by-line and color-by-color against real passenger/cabin photographs (e.g., United Polaris / Premium Plus / Economy on UA857 B77W).",
+      "Exact airline seat-selection map parity verified via seatmap_overlay.py --spec seatmap_spec.json --strict: exact total seat count, cabin class zones, abreast layout, non-contiguous row numbering, odd/even stagger orientation, missing/tapered seats, exit rows, galleys, lavatories, wing-overlap rows, and window-to-seat alignment."
+    ]
+  }
+}

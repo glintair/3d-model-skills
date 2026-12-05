@@ -1,0 +1,26 @@
+# Scratch references, renders, and previews (never commit scraped photos or binaries)
+refs/
+renders/
+previews/
+review_pack/
+out/
+*.glb
+*.gltf
+*.bin
+*.blend
+*.blend1
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
