@@ -1145,6 +1145,8 @@ def _write_model_bundle(
                 str(threemf_out),
                 "--scale",
                 scale,
+                "--min-wall-mm",
+                str(existing_meta.get("minWallMm", 1.2 if category == "airports" else 1.0)),
                 "--title",
                 display_name,
                 "--report-json",
@@ -1153,6 +1155,7 @@ def _write_model_bundle(
                 str(dst_glb),
                 "--mode",
                 "python",
+                "--strict-manifold",
             ]
             if gear_up:
                 cmd.append("--gear-up")
